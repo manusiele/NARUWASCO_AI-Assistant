@@ -1,0 +1,222 @@
+<div class="chat-bubble" onclick="toggleChat()">💬</div>
+<div class="chat-window" id="chatWindow">
+    <button class="close-btn" onclick="toggleChat()">✕</button>
+    <div class="chat-area" id="chatArea"></div>
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="Type your question..." maxlength="100">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+<style>
+    .chat-bubble {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        width: 50px;
+        height: 50px;
+        background-color: #0054A6;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 24px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+    .chat-window {
+        display: none;
+        position: fixed;
+        bottom: 80px;
+        right: 20px;
+        width: 300px;
+        max-height: 400px;
+        background-color: white;
+        border: 1px solid #0054A6;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        overflow: hidden;
+    }
+    .chat-area {
+        height: 300px;
+        overflow-y: auto;
+        padding: 10px;
+        border-bottom: 1px solid #ccc;
+    }
+    .message {
+        margin: 5px 0;
+        padding: 5px 10px;
+        border-radius: 5px;
+    }
+    .user-message {
+        background-color: #e6f3ff;
+        margin-left: 20%;
+    }
+    .bot-message {
+        background-color: #f0f0f0;
+        margin-right: 20%;
+    }
+    .input-area {
+        display: flex;
+        padding: 10px;
+    }
+    .input-area input {
+        flex: 1;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        margin-right: 5px;
+    }
+    .input-area button {
+        padding: 8px 15px;
+        background-color: #0054A6;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: none;
+        border: none;
+        font-size: 16px;
+        cursor: pointer;
+    }
+    @media (max-width: 400px) {
+        .chat-window {
+            width: 90%;
+            right: 5%;
+        }
+    }
+</style>
+<script>
+    const responses = {
+        "hello": "Hey there! Welcome to NARUWASCO’s Assistant. How can I make your day easier? 😊",
+        "hi": "Hi! I’m here to help with your NARUWASCO questions. What’s up? 😊",
+        "bill": "You can pay your bill using M-Pesa Paybill 111444 or at Co-op Bank or Equity Bank. Just use your water account number! 😊",
+        "pay": "Pay your bill with M-Pesa Paybill 111444 or at Co-op Bank or Equity Bank. Your account number is the reference. Easy peasy! 😊",
+        "mpesa": "Use M-Pesa Paybill 111444 to pay your bill. Just enter your water account number as the reference. Let me know if you need help! 😊",
+        "bank": "You can pay at Co-op Bank or Equity Bank using your water account number as the reference. Any questions? 😊",
+        "contact": "We’re just a call or email away! Reach us at +254 774 389 372 or info@naruwasco.co.ke. 😊",
+        "phone": "Give us a ring at +254 774 389 372 or drop an email to info@naruwasco.co.ke. Happy to help! 😊",
+        "email": "Feel free to email us at info@naruwasco.co.ke. We’ll get back to you soon! 😊",
+        "location": "Our main office is in Nakuru Town. Pop by if you’re nearby! 😊",
+        "office": "Come visit us at our HeadQuater office in Nakuru Town. We’re here to assist! 😊",
+        "service": "We bring clean water and sanitation to Nakuru County, except Nakuru Town and Naivasha. Need specifics? 😊",
+        "area": "We cover Nakuru County, excluding Nakuru Town and Naivasha. Let me know your location for more details! 😊",
+        "coverage": "Our services reach most of Nakuru County, except Nakuru Town and Naivasha. Got a question about your area? 😊",
+        "bahati": "Great news! Bahati is within our service area in Nakuru County. Need help with water services or billing? 😊",
+        "problem": "Sorry to hear you’re having an issue! Please call +254 774 389 372 or visit our HeadQuater office, and we’ll sort it out. 😊",
+        "issue": "Got a problem? Reach out to us at +254 774 389 372 or stop by our HeadQuater office. We’ve got you covered! 😊",
+        "leak": "Oh no, a leak? Report it right away by calling +254 774 389 372, and we’ll take care of it! 😊",
+        "shortage": "Experiencing a water shortage? Let us know at +254 774 389 372, and we’ll look into it for you! 😊",
+        "account": "Want a new water account? Swing by our HeadQuater office or call +254 774 389 372 for the application process. Excited to get you started! 😊",
+        "register": "To register for a water connection, visit our HeadQuater office. We’ll make it smooth for you! 😊",
+        "apply": "Applying for our services? Come to our HeadQuater office or call +254 774 389 372 to get started. We’re here to help! 😊",
+        "rates": "Curious about water rates? Check our website or call customer care at +254 774 389 372 for the latest info. 😊",
+        "tariff": "Our water tariffs are regulated for fairness. Contact us at +254 774 389 372 or visit our website for details. 😊",
+        "bye": "Thanks for chatting with NARUWASCO’s Assistant! Come back anytime! 😊",
+        "exit": "Goodbye for now! Thanks for using NARUWASCO’s Assistant. We’re here when you need us! 😊",
+        "thanks": "You’re so welcome! Anything else I can help with? 😊",
+        "thank you": "No problem at all! 😊 Let me know if you need more help.",
+        "job": "Looking for a job? Check our Careers page on the website or email hr@naruwasco.co.ke for openings. Good luck! 😊",
+        "vacancy": "Interested in vacancies? Visit our website’s Careers section or call +254 774 389 372 to check what’s open. 😊",
+        "water": "We’re proud to provide clean, reliable piped water to homes and businesses in Nakuru County. Any water questions? 😊",
+        "sewer": "We offer sewer services in towns like Molo. Call +254 774 389 372 to check if it’s available in your area! 😊"
+    };
+
+    // Input sanitization function
+    function sanitizeInput(input) {
+        const div = document.createElement("div");
+        div.textContent = input;
+        return div.innerHTML.replace(/[<>]/g, "");
+    }
+
+    // Check if input contains suspicious script-like content
+    function isSuspiciousInput(input) {
+        const scriptPattern = /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/i;
+        return scriptPattern.test(input);
+    }
+
+    function getResponse(input) {
+        // Sanitize input
+        const sanitizedInput = sanitizeInput(input);
+        if (sanitizedInput !== input) {
+            console.warn("Suspicious input detected:", input);
+            return { text: "Oops, that input doesn’t look right! Try asking about ‘pay bill,’ ‘contact,’ ‘report issue,’ ‘account,’ ‘water,’ or ‘location.’ 😊", exit: false };
+        }
+
+        // Check input length
+        if (sanitizedInput.length > 100) {
+            console.warn("Input too long:", sanitizedInput);
+            return { text: "Whoa, that’s a long message! Please keep it short and try again. 😊", exit: false };
+        }
+
+        const inputLower = sanitizedInput.toLowerCase().trim();
+        if (inputLower.includes("bye") || inputLower.includes("exit")) {
+            return { text: responses["bye"], exit: true };
+        }
+        if (inputLower.includes("bill") && inputLower.includes("water")) {
+            return { text: "Got a water bill question? You can check it via M-Pesa Paybill 111444 or give us a call at +254 774 389 372. Happy to help! 😊", exit: false };
+        }
+
+        // Priority keywords (alphanumeric only for safety)
+        const priorityKeywords = [
+            "bill", "pay", "mpesa", "bank", "contact", "phone", "email", "location", "office",
+            "service", "area", "coverage", "bahati", "problem", "issue", "leak", "shortage",
+            "account", "register", "apply", "rates", "tariff", "thanks", "thank you", "job",
+            "vacancy", "water", "sewer", "hello", "hi"
+        ].filter(keyword => /^[a-z0-9]+$/i.test(keyword)); // Ensure keywords are alphanumeric
+
+        for (let keyword of priorityKeywords) {
+            if (inputLower.includes(keyword)) {
+                return { text: responses[keyword], exit: false };
+            }
+        }
+        return { text: "Oops, I didn’t catch that! Try asking about ‘pay bill,’ ‘contact,’ ‘report issue,’ ‘account,’ ‘water,’ or ‘location.’ 😊", exit: false };
+    }
+
+    function toggleChat() {
+        const chatWindow = document.getElementById("chatWindow");
+        chatWindow.style.display = chatWindow.style.display === "block" ? "none" : "block";
+        if (chatWindow.style.display === "block") {
+            document.getElementById("userInput").focus();
+        }
+    }
+
+    function sendMessage() {
+        const userInput = document.getElementById("userInput");
+        const chatArea = document.getElementById("chatArea");
+        const inputText = userInput.value.trim();
+        
+        if (inputText === "") return;
+
+        // Log suspicious input
+        if (isSuspiciousInput(inputText)) {
+            console.warn("Potential XSS attempt:", inputText);
+        }
+
+        const userMessage = document.createElement("div");
+        userMessage.className = "message user-message";
+        userMessage.textContent = sanitizeInput(inputText); // Sanitize user input for display
+        chatArea.appendChild(userMessage);
+
+        const { text, exit } = getResponse(inputText);
+        const botMessage = document.createElement("div");
+        botMessage.className = "message bot-message";
+        botMessage.textContent = text;
+        chatArea.appendChild(botMessage);
+
+        chatArea.scrollTop = chatArea.scrollHeight;
+        userInput.value = "";
+        if (exit) {
+            setTimeout(() => toggleChat(), 1000);
+        }
+    }
+
+    document.getElementById("userInput").addEventListener("keypress", (e) => {
+        if (e.key === "Enter") sendMessage();
+    });
+</script>
